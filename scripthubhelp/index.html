@@ -255,6 +255,20 @@ code { font-family: var(--f-mono); font-size: 0.88em; }
 /* tmavě modrá z ikony na tmavém pozadí splývá, proto je tam o stupeň světlejší */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ic-d { fill: #21395c; } }
 :root[data-theme="dark"] .ic-d { fill: #21395c; }
+
+/* ---------- Zásady a podmínky (privacy / terms) ---------- */
+.hero.single { grid-template-columns: minmax(0, 1fr); padding-block: clamp(32px, 6vw, 56px) 8px; }
+.doc-title { font-size: clamp(1.8rem, 3.6vw, 2.5rem); margin-top: 6px; }
+.doc-meta { color: var(--muted); font-size: 0.95rem; font-family: var(--f-mono); }
+main.legal { max-width: 46em; gap: 30px; padding-block: 24px 80px; }
+main.legal section { gap: 8px; }
+main.legal .section-head h2 { font-size: 1.3rem; }
+main.legal p, main.legal li { line-height: 1.65; }
+main.legal ol.terms { margin: 0; padding-left: 2.1em; display: flex; flex-direction: column; gap: 16px; }
+main.legal ol.terms li::marker { font-family: var(--f-mono); font-weight: 700; color: var(--accent); }
+main.legal ol.terms b { font-family: var(--f-display); font-weight: 600; }
+footer a { color: inherit; }
+footer a:hover { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -519,7 +533,7 @@ code { font-family: var(--f-mono); font-size: 0.88em; }
     </main>
   </div>
 
-  <footer>Script Hub 1.0.0 · Adobe Photoshop plugin. Panel previews show version 1.0.0; buttons may look slightly different in Photoshop.</footer>
+  <footer>Script Hub 1.0.0 · Adobe Photoshop plugin. Panel previews show version 1.0.0; buttons may look slightly different in Photoshop.<br><a href="privacy/">Privacy Policy</a> · <a href="terms/">Terms of Service</a> · Support: <a href="mailto:zdeneksvoboda.cz@gmail.com">zdeneksvoboda.cz@gmail.com</a></footer>
 </div>
 </body>
 </html>

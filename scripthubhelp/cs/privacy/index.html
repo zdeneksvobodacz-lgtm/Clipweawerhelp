@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Script Hub – Zásady ochrany osobních údajů</title>
+<meta name="description" content="Zásady ochrany osobních údajů pluginu Script Hub pro Adobe Photoshop: neshromažďuje osobní údaje a nenavazuje síťová spojení.">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="../../privacy/">
+<link rel="alternate" hreflang="cs" href="../../cs/privacy/">
+<link rel="alternate" hreflang="x-default" href="../../privacy/">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+/* Layout: úzký sticky obsah vlevo + čtecí sloupec; každá funkce = screenshot panelu vedle seznamu ovládacích prvků.
+   Vzhled stejný jako příručka Clip Weaver, rámečky podle tmavého motivu Photoshopu, písmo Selawik. */
+@font-face { font-family: "Selawik"; src: url("../../fonts/selawk.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Selawik"; src: url("../../fonts/selawksb.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Selawik"; src: url("../../fonts/selawkb.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
+:root {
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --ink: #1d1d1d;
+  --muted: #5e5e5e;
+  --line: #dadada;
+  --accent: #1473e6;       /* modrá Adobe, ztmavená pro čitelnost na bílé */
+  --accent-soft: #e6f0fc;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --panel: #535353;        /* pozadí panelu na screenshotech – stejné v obou režimech */
+  --panel-line: #6a6a6a;
+  --logo-mark: #00aeef;    /* modrá značka z loga */
+  --f-display: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a; --surface: #232323; --ink: #e8e8e8; --muted: #a3a3a3; --line: #383838;
+    --accent: #2d8ceb; --accent-soft: #16263a; --warn: #e2b155; --warn-soft: #2a2214;
+    --panel: #535353; --panel-line: #6a6a6a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a1a; --surface: #232323; --ink: #e8e8e8; --muted: #a3a3a3; --line: #383838;
+  --accent: #2d8ceb; --accent-soft: #16263a; --warn: #e2b155; --warn-soft: #2a2214;
+  --panel: #535353; --panel-line: #6a6a6a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1.logo { line-height: 0; }
+h1.logo svg { display: block; width: clamp(200px, 32vw, 300px); max-width: 100%; height: auto; }
+.lg-t { fill: var(--ink); }
+.lg-m { fill: var(--logo-mark); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding-top: clamp(48px, 6vw, 64px); }
+
+/* Logo ZS v levém horním rohu stránky (odroluje se se stránkou) */
+.zs-logo { position: absolute; top: 16px; left: max(16px, env(safe-area-inset-left, 0px)); width: clamp(40px, 6vw, 56px); height: auto; display: block; }
+.zs-ink { fill: #231f20; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zs-ink { fill: #fff; } }
+:root[data-theme="dark"] .zs-ink { fill: #fff; }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  padding-block: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 48px);
+}
+.hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.eyebrow {
+  font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.hero-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 34em; }
+.lead strong { color: var(--ink); font-weight: 600; }
+/* Panel v mírném 3D náklonu (stejný screenshot jako ve velikosti 1:1 níž) */
+.hero-shot { justify-self: center; width: 100%; max-width: 400px; margin: 0; perspective: 1600px; padding-block: 12px; }
+.hero-shot img {
+  display: block; width: 100%; height: auto; border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  transform: rotateY(-16deg) rotateX(5deg) rotateZ(-1deg);
+  box-shadow: 28px 38px 60px -28px rgba(0, 0, 0, .6);
+}
+@media (prefers-reduced-motion: reduce) { .hero-shot img { transform: none; } }
+
+/* Přepínač jazyka (jen samostatný web) */
+.lang-switch { display: flex; gap: 6px; font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; }
+.lang-switch a { text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+.lang-switch a:hover { color: var(--ink); border-color: var(--accent); }
+.lang-switch a[aria-current="page"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- Screenshot frame ---------- */
+.shot {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption {
+  font-family: var(--f-mono); font-size: 0.74rem; color: #9a9a9a; letter-spacing: 0.02em;
+  padding: 8px 12px; border-top: 1px solid var(--panel-line);
+}
+.shots { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- Main layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding-block: 16px 80px;
+}
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; }
+.toc p { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); }
+.toc a { display: block; padding: 5px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 0.95rem; line-height: 1.35; }
+.toc a:hover { color: var(--ink); border-left-color: var(--accent); }
+.toc .sub a { padding-left: 24px; font-size: 0.88rem; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 72px; }
+section { display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 24px; }
+.section-head { display: flex; flex-direction: column; gap: 10px; max-width: 42em; }
+.section-head p { color: var(--muted); font-size: 1.08rem; }
+.part-tag {
+  align-self: flex-start; font-family: var(--f-mono); font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+/* Funkce: screenshot + popis ovládání */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+  scroll-margin-top: 24px;
+}
+.feature > div { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.feature .shot { max-width: 520px; }
+.feature-text > p { max-width: 36em; }
+.feature.wide { grid-template-columns: minmax(0, 1fr); }
+
+.controls { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.controls > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.controls dt { min-width: 0; }
+.controls dd { margin: 0; min-width: 0; color: var(--ink); line-height: 1.5; }
+.controls dd .muted { color: var(--muted); }
+
+/* Názvy prvků tak, jak vypadají v panelu */
+.ctl {
+  /* inline (ne inline-block): rámeček nezvětšuje výšku řádku, takže se tlačítka v textu nepřekrývají */
+  display: inline; font-family: var(--f-body); font-weight: 400; font-size: 0.8em;
+  padding: 0.05em 0.45em; border-radius: 3px;
+  background: var(--panel); color: #e6e6e6; border: 1px solid #4a4a4a; white-space: nowrap;
+}
+.ctl.btn { text-transform: uppercase; letter-spacing: 0.06em; }
+.ctl.primary { border-color: #2d8ceb; }
+.ctl.ghost { color: #8a8a8a; }
+.ctl.num, .ctl .seedn { color: #2d8ceb; }
+.tc { font-family: var(--f-mono); font-weight: 700; font-size: 0.9em; letter-spacing: 0.02em; white-space: nowrap; }
+
+/* Varianty vedle sebe */
+.variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.variant { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.variant h3 { font-size: 1.05rem; }
+.variant p { color: var(--muted); font-size: 0.98rem; }
+.variants.cards .variant { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; gap: 6px; }
+
+/* Poznámky */
+.note {
+  border-radius: 10px; padding: 14px 18px; background: var(--accent-soft);
+  display: flex; flex-direction: column; gap: 4px; max-width: 46em;
+}
+.note b { font-family: var(--f-display); font-weight: 600; }
+.note.warn { background: var(--warn-soft); }
+.note.warn b { color: var(--warn); }
+
+/* Kroky rychlého startu */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; counter-reset: step; }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.steps li::before { content: counter(step); font-family: var(--f-mono); font-weight: 700; font-size: 0.8rem; color: var(--accent); }
+.steps b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; }
+.steps li > span { color: var(--muted); font-size: 0.97rem; line-height: 1.5; }
+
+/* Tabulka hlášek */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.96rem; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-family: var(--f-mono); font-size: 0.84rem; width: 46%; }
+footer { border-top: 1px solid var(--line); padding-block: 24px 40px; color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-shot { max-width: 340px; justify-self: start; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .toc ol { flex-direction: row; flex-wrap: wrap; border-left: 0; gap: 6px; }
+  .toc .sub { display: none; }
+  .toc a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; margin: 0; background: var(--surface); }
+  .feature { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .controls > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---------- Script Hub ---------- */
+h1.logo { display: flex; align-items: center; gap: clamp(14px, 2vw, 22px); line-height: 1; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; letter-spacing: -0.025em; }
+h1.logo svg { width: auto; height: 1.35em; flex-shrink: 0; overflow: visible; }
+.ic-d { fill: #132034; } .ic-b { fill: #52a0d8; } .ic-w { fill: #fff; }
+.shot figcaption { background: #2b2b2b; color: #b8b8b8; border-top-color: #2b2b2b; }
+.feature { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+.feature .shot { max-width: 380px; }
+.hero-shot { max-width: 350px; }
+.hero-shot img { border-color: #6a6a6a; }
+.ctl { background: #404040; border-color: #6a6a6a; }
+.ctl.primary { background: #1473e6; border-color: #1473e6; color: #fff; }
+.ctl.danger { color: #ff9aa0; border-color: #f76d74; }
+.ctl.ico { display: inline-flex; vertical-align: -0.35em; padding: 4px; }
+.ctl.ico svg { width: 18px; height: 18px; fill: currentColor; }
+.ctl.ico svg g { fill: none; stroke: currentColor; }
+code { font-family: var(--f-mono); font-size: 0.88em; }
+@media (max-width: 900px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+/* víc vzduchu mezi bloky: snímky panelu jsou vysoké */
+.feature + .feature, .feature + .section-head, .variants + .feature { margin-top: 30px; }
+/* tmavě modrá z ikony na tmavém pozadí splývá, proto je tam o stupeň světlejší */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ic-d { fill: #21395c; } }
+:root[data-theme="dark"] .ic-d { fill: #21395c; }
+
+/* ---------- Zásady a podmínky (privacy / terms) ---------- */
+.hero.single { grid-template-columns: minmax(0, 1fr); padding-block: clamp(32px, 6vw, 56px) 8px; }
+.doc-title { font-size: clamp(1.8rem, 3.6vw, 2.5rem); margin-top: 6px; }
+.doc-meta { color: var(--muted); font-size: 0.95rem; font-family: var(--f-mono); }
+main.legal { max-width: 46em; gap: 30px; padding-block: 24px 80px; }
+main.legal section { gap: 8px; }
+main.legal .section-head h2 { font-size: 1.3rem; }
+main.legal p, main.legal li { line-height: 1.65; }
+main.legal ol.terms { margin: 0; padding-left: 2.1em; display: flex; flex-direction: column; gap: 16px; }
+main.legal ol.terms li::marker { font-family: var(--f-mono); font-weight: 700; color: var(--accent); }
+main.legal ol.terms b { font-family: var(--f-display); font-weight: 600; }
+footer a { color: inherit; }
+footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="zs-logo" viewBox="0 0 442.86 442.86" role="img" aria-label="ZS logo"><title>ZS</title><path class="zs-ink" d="M442.86,442.86H0V0h442.86v442.86ZM34,408.86h374.86V34H34v374.86Z"/><path class="zs-ink" d="M319.62,343.17H126.91c-6.4,0-12.23-3.71-14.93-9.52-2.7-5.81-1.79-12.65,2.33-17.55l47.24-56.1c3.13-3.72,7.74-5.86,12.59-5.86h.05l51.53.16-38.5-43.38c-9.72-9.98-12.61-22.69-7.72-34.11,5.21-12.16,18.87-20.8,32.69-20.8.19,0,.38,0,.57,0l36.55-.02,18.46-21.94H110.45v-32.93h192.71c6.4,0,12.23,3.71,14.93,9.52,2.7,5.8,1.79,12.65-2.33,17.55l-46.16,54.86c-3.13,3.72-7.73,5.86-12.59,5.86l-44.38.02h0c-.13,0-.27,0-.4,0-.09,0-.26.02-.41.05l40.73,45.89c.15.17.3.34.44.51l.52.64c7.53,9.21,9.19,21.68,4.33,32.55-4.86,10.86-15.26,17.94-27.14,18.48l-3.37.15c-.27.01-.53.02-.8.02l-44.71-.14-19.49,23.14h157.32v32.93Z"/></svg>
+
+  <header class="hero single">
+    <div class="hero-text">
+      <div class="hero-top">
+        <span class="eyebrow">Adobe Photoshop plugin · Ver 1.0.0</span>
+        <nav class="lang-switch" aria-label="Jazyk"><a href="../../privacy/" hreflang="en" lang="en">EN</a><a href="./" hreflang="cs" aria-current="page">CZ</a></nav>
+      </div>
+      <h1 class="logo"><svg viewBox="0 0 71.25 84.88" aria-hidden="true"><path class="ic-b" d="M40.83,13.61H7.33c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V28.41l-16.8-14.81Z"/><path class="ic-d" d="M45.37,9.07H11.87c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V23.88l-16.8-14.81Z"/><path class="ic-b" d="M49.91,4.54H16.4c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V19.34l-16.8-14.81Z"/><path class="ic-d" d="M54.44,0H20.94c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V14.81L54.44,0Z"/><path class="ic-b" d="M54.44,0l-.1,9.03c-.04,3.18,2.53,5.77,5.71,5.77h11.2L54.44,0Z"/><path class="ic-w" d="M25.89,65.33c-.26,0-.51-.1-.71-.29l-4.27-4.27c-.19-.19-.29-.44-.29-.71s.11-.52.29-.71l4.27-4.27c.39-.39,1.02-.39,1.41,0s.39,1.02,0,1.41l-3.56,3.56,3.56,3.56c.39.39.39,1.02,0,1.41-.2.2-.45.29-.71.29Z"/><path class="ic-w" d="M31.73,65.33c-.26,0-.51-.1-.71-.29-.39-.39-.39-1.03,0-1.42l3.58-3.55-3.55-3.57c-.39-.39-.39-1.03,0-1.41.39-.39,1.02-.39,1.41,0l4.25,4.28c.19.19.29.44.29.71,0,.27-.11.52-.29.71l-4.28,4.25c-.2.19-.45.29-.71.29Z"/><path class="ic-b" d="M38.53,45.27l12.04-9.45c.93-.73.93-2.13,0-2.86l-12.08-9.48c-1.19-.94-2.94-.08-2.94,1.43l.04,18.93c0,1.52,1.75,2.36,2.94,1.43Z"/></svg><span>Script Hub</span></h1>
+      <h2 class="doc-title">Zásady ochrany osobních údajů</h2>
+      <p class="lead">Script Hub neshromažďuje, neodesílá ani nesdílí žádné osobní údaje. <strong>Všechno zůstává na tvém počítači.</strong></p>
+      <p class="doc-meta">Platné od: 16. 12. 2026 · Vydavatel: Zdeněk Svoboda</p>
+    </div>
+  </header>
+
+  <main class="legal">
+
+<section>
+  <div class="section-head"><h2>Co plugin ukládá</h2></div>
+  <p>Script Hub ukládá tvou knihovnu skriptů – názvy skriptů, kód, který vložíš nebo naimportuješ, názvy skupin a odkazy na soubory <code>.jsx</code>, které sis zvolil k importu – do vlastní datové složky pluginu na tvém počítači, aby tam skripty byly i po dalším spuštění Photoshopu. Žádné vlastní skripty neobsahuje.</p>
+</section>
+<section>
+  <div class="section-head"><h2>K jakým souborům přistupuje</h2></div>
+  <p>Plugin čte soubory <code>.jsx</code> a <code>.js</code>, které vybereš k importu, a spouští je z jejich původního umístění. Aby mohl spustit skript vložený přímo do panelu, zapíše jeho kód do dočasného souboru <code>.jsx</code>, který Photoshop provede. Export a import (soubor <code>.json</code>) ukládá a čte jen v místě, které zvolíš. Proto plugin žádá o přístup k souborovému systému.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Co plugin nedělá</h2></div>
+  <p>Nenavazuje žádná síťová spojení. Nemá účty, analytiku, sledování, cookies ani reklamu. Nic se neodesílá vydavateli ani třetím stranám.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Tvé skripty</h2></div>
+  <p>Skripty běží ve skriptovacím enginu Photoshopu se stejnými možnostmi jako skripty spuštěné z File → Scripts. Co skript dělá, určuje skript, ne Script Hub. Adobe Photoshop a Creative Cloud zpracovávají data podle vlastních zásad ochrany osobních údajů společnosti Adobe, které jsou oddělené od těchto.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Tento web</h2></div>
+  <p>Tato příručka je statický web. Jeho stránky nenastavují cookies a nenačítají analytické ani reklamní skripty. Jako u každého webu může poskytovatel hostingu uchovávat běžné serverové logy (například IP adresy a požadované stránky) kvůli bezpečnosti a provozu.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Tvoje kontrola</h2></div>
+  <p>Data jsou jen na tvém zařízení. Odinstalací pluginu se jeho datová složka smaže, proto si knihovnu předtím zálohuj funkcí Export. Protože vydavatel o tobě prostřednictvím pluginu žádné osobní údaje nemá, není co zpřístupnit, opravit ani smazat; s jakýmkoli dotazem se na nás přesto můžeš obrátit.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Děti</h2></div>
+  <p>Plugin je univerzální nástroj a není určený dětem.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Změny</h2></div>
+  <p>Pokud se zásady změní, nová verze bude zveřejněná na <a href="https://zdenekdesign.space/scripthubhelp/cs/privacy/">https://zdenekdesign.space/scripthubhelp/cs/privacy/</a> s novým datem účinnosti.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Kontakt</h2></div>
+  <p>Zdeněk Svoboda · <a href="mailto:zdeneksvoboda.cz@gmail.com">zdeneksvoboda.cz@gmail.com</a></p>
+</section>
+  </main>
+
+  <footer>Script Hub 1.0.0 · <a href="../../cs/">Příručka</a> · <a href="../../cs/terms/">Podmínky služby</a> · <a href="mailto:zdeneksvoboda.cz@gmail.com">zdeneksvoboda.cz@gmail.com</a></footer>
+</div>
+</body>
+</html>
