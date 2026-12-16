@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Script Hub – příručka</title>
+<meta name="description" content="Česká příručka k panelu Script Hub pro Adobe Photoshop: spouštění skriptů jedním klikem, skupiny, import .jsx a záloha.">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="../index.html">
+<link rel="alternate" hreflang="cs" href="../cs/index.html">
+<link rel="alternate" hreflang="x-default" href="../index.html">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+/* Layout: úzký sticky obsah vlevo + čtecí sloupec; každá funkce = screenshot panelu vedle seznamu ovládacích prvků.
+   Vzhled stejný jako příručka Clip Weaver, rámečky podle tmavého motivu Photoshopu, písmo Selawik. */
+@font-face { font-family: "Selawik"; src: url("../fonts/selawk.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Selawik"; src: url("../fonts/selawksb.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Selawik"; src: url("../fonts/selawkb.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
+:root {
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --ink: #1d1d1d;
+  --muted: #5e5e5e;
+  --line: #dadada;
+  --accent: #1473e6;       /* modrá Adobe, ztmavená pro čitelnost na bílé */
+  --accent-soft: #e6f0fc;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --panel: #535353;        /* pozadí panelu na screenshotech – stejné v obou režimech */
+  --panel-line: #6a6a6a;
+  --logo-mark: #00aeef;    /* modrá značka z loga */
+  --f-display: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a; --surface: #232323; --ink: #e8e8e8; --muted: #a3a3a3; --line: #383838;
+    --accent: #2d8ceb; --accent-soft: #16263a; --warn: #e2b155; --warn-soft: #2a2214;
+    --panel: #535353; --panel-line: #6a6a6a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a1a; --surface: #232323; --ink: #e8e8e8; --muted: #a3a3a3; --line: #383838;
+  --accent: #2d8ceb; --accent-soft: #16263a; --warn: #e2b155; --warn-soft: #2a2214;
+  --panel: #535353; --panel-line: #6a6a6a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1.logo { line-height: 0; }
+h1.logo svg { display: block; width: clamp(200px, 32vw, 300px); max-width: 100%; height: auto; }
+.lg-t { fill: var(--ink); }
+.lg-m { fill: var(--logo-mark); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding-top: clamp(48px, 6vw, 64px); }
+
+/* Logo ZS v levém horním rohu stránky (odroluje se se stránkou) */
+.zs-logo { position: absolute; top: 16px; left: max(16px, env(safe-area-inset-left, 0px)); width: clamp(40px, 6vw, 56px); height: auto; display: block; }
+.zs-ink { fill: #231f20; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zs-ink { fill: #fff; } }
+:root[data-theme="dark"] .zs-ink { fill: #fff; }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  padding-block: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 48px);
+}
+.hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.eyebrow {
+  font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.hero-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 34em; }
+.lead strong { color: var(--ink); font-weight: 600; }
+/* Panel v mírném 3D náklonu (stejný screenshot jako ve velikosti 1:1 níž) */
+.hero-shot { justify-self: center; width: 100%; max-width: 400px; margin: 0; perspective: 1600px; padding-block: 12px; }
+.hero-shot img {
+  display: block; width: 100%; height: auto; border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  transform: rotateY(-16deg) rotateX(5deg) rotateZ(-1deg);
+  box-shadow: 28px 38px 60px -28px rgba(0, 0, 0, .6);
+}
+@media (prefers-reduced-motion: reduce) { .hero-shot img { transform: none; } }
+
+/* Přepínač jazyka (jen samostatný web) */
+.lang-switch { display: flex; gap: 6px; font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; }
+.lang-switch a { text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+.lang-switch a:hover { color: var(--ink); border-color: var(--accent); }
+.lang-switch a[aria-current="page"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- Screenshot frame ---------- */
+.shot {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption {
+  font-family: var(--f-mono); font-size: 0.74rem; color: #9a9a9a; letter-spacing: 0.02em;
+  padding: 8px 12px; border-top: 1px solid var(--panel-line);
+}
+.shots { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- Main layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding-block: 16px 80px;
+}
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; }
+.toc p { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); }
+.toc a { display: block; padding: 5px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 0.95rem; line-height: 1.35; }
+.toc a:hover { color: var(--ink); border-left-color: var(--accent); }
+.toc .sub a { padding-left: 24px; font-size: 0.88rem; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 72px; }
+section { display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 24px; }
+.section-head { display: flex; flex-direction: column; gap: 10px; max-width: 42em; }
+.section-head p { color: var(--muted); font-size: 1.08rem; }
+.part-tag {
+  align-self: flex-start; font-family: var(--f-mono); font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+/* Funkce: screenshot + popis ovládání */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+  scroll-margin-top: 24px;
+}
+.feature > div { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.feature .shot { max-width: 520px; }
+.feature-text > p { max-width: 36em; }
+.feature.wide { grid-template-columns: minmax(0, 1fr); }
+
+.controls { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.controls > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.controls dt { min-width: 0; }
+.controls dd { margin: 0; min-width: 0; color: var(--ink); line-height: 1.5; }
+.controls dd .muted { color: var(--muted); }
+
+/* Názvy prvků tak, jak vypadají v panelu */
+.ctl {
+  /* inline (ne inline-block): rámeček nezvětšuje výšku řádku, takže se tlačítka v textu nepřekrývají */
+  display: inline; font-family: var(--f-body); font-weight: 400; font-size: 0.8em;
+  padding: 0.05em 0.45em; border-radius: 3px;
+  background: var(--panel); color: #e6e6e6; border: 1px solid #4a4a4a; white-space: nowrap;
+}
+.ctl.btn { text-transform: uppercase; letter-spacing: 0.06em; }
+.ctl.primary { border-color: #2d8ceb; }
+.ctl.ghost { color: #8a8a8a; }
+.ctl.num, .ctl .seedn { color: #2d8ceb; }
+.tc { font-family: var(--f-mono); font-weight: 700; font-size: 0.9em; letter-spacing: 0.02em; white-space: nowrap; }
+
+/* Varianty vedle sebe */
+.variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.variant { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.variant h3 { font-size: 1.05rem; }
+.variant p { color: var(--muted); font-size: 0.98rem; }
+.variants.cards .variant { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; gap: 6px; }
+
+/* Poznámky */
+.note {
+  border-radius: 10px; padding: 14px 18px; background: var(--accent-soft);
+  display: flex; flex-direction: column; gap: 4px; max-width: 46em;
+}
+.note b { font-family: var(--f-display); font-weight: 600; }
+.note.warn { background: var(--warn-soft); }
+.note.warn b { color: var(--warn); }
+
+/* Kroky rychlého startu */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; counter-reset: step; }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.steps li::before { content: counter(step); font-family: var(--f-mono); font-weight: 700; font-size: 0.8rem; color: var(--accent); }
+.steps b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; }
+.steps li > span { color: var(--muted); font-size: 0.97rem; line-height: 1.5; }
+
+/* Tabulka hlášek */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.96rem; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-family: var(--f-mono); font-size: 0.84rem; width: 46%; }
+footer { border-top: 1px solid var(--line); padding-block: 24px 40px; color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-shot { max-width: 340px; justify-self: start; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .toc ol { flex-direction: row; flex-wrap: wrap; border-left: 0; gap: 6px; }
+  .toc .sub { display: none; }
+  .toc a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; margin: 0; background: var(--surface); }
+  .feature { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .controls > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---------- Script Hub ---------- */
+h1.logo { display: flex; align-items: center; gap: clamp(14px, 2vw, 22px); line-height: 1; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; letter-spacing: -0.025em; }
+h1.logo svg { width: auto; height: 1.35em; flex-shrink: 0; overflow: visible; }
+.ic-d { fill: #132034; } .ic-b { fill: #52a0d8; } .ic-w { fill: #fff; }
+.shot figcaption { background: #2b2b2b; color: #b8b8b8; border-top-color: #2b2b2b; }
+.feature { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+.feature .shot { max-width: 380px; }
+.hero-shot { max-width: 350px; }
+.hero-shot img { border-color: #6a6a6a; }
+.ctl { background: #404040; border-color: #6a6a6a; }
+.ctl.primary { background: #1473e6; border-color: #1473e6; color: #fff; }
+.ctl.danger { color: #ff9aa0; border-color: #f76d74; }
+.ctl.ico { display: inline-flex; vertical-align: -0.35em; padding: 4px; }
+.ctl.ico svg { width: 18px; height: 18px; fill: currentColor; }
+.ctl.ico svg g { fill: none; stroke: currentColor; }
+code { font-family: var(--f-mono); font-size: 0.88em; }
+@media (max-width: 900px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+/* víc vzduchu mezi bloky: snímky panelu jsou vysoké */
+.feature + .feature, .feature + .section-head, .variants + .feature { margin-top: 30px; }
+/* tmavě modrá z ikony na tmavém pozadí splývá, proto je tam o stupeň světlejší */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ic-d { fill: #21395c; } }
+:root[data-theme="dark"] .ic-d { fill: #21395c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="zs-logo" viewBox="0 0 442.86 442.86" role="img" aria-label="ZS logo"><title>ZS</title><path class="zs-ink" d="M442.86,442.86H0V0h442.86v442.86ZM34,408.86h374.86V34H34v374.86Z"/><path class="zs-ink" d="M319.62,343.17H126.91c-6.4,0-12.23-3.71-14.93-9.52-2.7-5.81-1.79-12.65,2.33-17.55l47.24-56.1c3.13-3.72,7.74-5.86,12.59-5.86h.05l51.53.16-38.5-43.38c-9.72-9.98-12.61-22.69-7.72-34.11,5.21-12.16,18.87-20.8,32.69-20.8.19,0,.38,0,.57,0l36.55-.02,18.46-21.94H110.45v-32.93h192.71c6.4,0,12.23,3.71,14.93,9.52,2.7,5.8,1.79,12.65-2.33,17.55l-46.16,54.86c-3.13,3.72-7.73,5.86-12.59,5.86l-44.38.02h0c-.13,0-.27,0-.4,0-.09,0-.26.02-.41.05l40.73,45.89c.15.17.3.34.44.51l.52.64c7.53,9.21,9.19,21.68,4.33,32.55-4.86,10.86-15.26,17.94-27.14,18.48l-3.37.15c-.27.01-.53.02-.8.02l-44.71-.14-19.49,23.14h157.32v32.93Z"/></svg>
+
+  <header class="hero">
+    <div class="hero-text">
+      <div class="hero-top">
+        <span class="eyebrow">Plugin pro Adobe Photoshop · Ver 1.0.0</span>
+        <nav class="lang-switch" aria-label="Jazyk"><a href="../index.html" hreflang="en" lang="en">EN</a><a href="index.html" hreflang="cs" aria-current="page">CZ</a></nav>
+      </div>
+      <h1 class="logo"><svg viewBox="0 0 71.25 84.88" aria-hidden="true"><path class="ic-b" d="M40.83,13.61H7.33c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V28.41l-16.8-14.81Z"/><path class="ic-d" d="M45.37,9.07H11.87c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V23.88l-16.8-14.81Z"/><path class="ic-b" d="M49.91,4.54H16.4c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V19.34l-16.8-14.81Z"/><path class="ic-d" d="M54.44,0H20.94c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V14.81L54.44,0Z"/><path class="ic-b" d="M54.44,0l-.1,9.03c-.04,3.18,2.53,5.77,5.71,5.77h11.2L54.44,0Z"/><path class="ic-w" d="M25.89,65.33c-.26,0-.51-.1-.71-.29l-4.27-4.27c-.19-.19-.29-.44-.29-.71s.11-.52.29-.71l4.27-4.27c.39-.39,1.02-.39,1.41,0s.39,1.02,0,1.41l-3.56,3.56,3.56,3.56c.39.39.39,1.02,0,1.41-.2.2-.45.29-.71.29Z"/><path class="ic-w" d="M31.73,65.33c-.26,0-.51-.1-.71-.29-.39-.39-.39-1.03,0-1.42l3.58-3.55-3.55-3.57c-.39-.39-.39-1.03,0-1.41.39-.39,1.02-.39,1.41,0l4.25,4.28c.19.19.29.44.29.71,0,.27-.11.52-.29.71l-4.28,4.25c-.2.19-.45.29-.71.29Z"/><path class="ic-b" d="M38.53,45.27l12.04-9.45c.93-.73.93-2.13,0-2.86l-12.08-9.48c-1.19-.94-2.94-.08-2.94,1.43l.04,18.93c0,1.52,1.75,2.36,2.94,1.43Z"/></svg><span>Script Hub</span></h1>
+      <p class="lead">Všechny tvoje skripty v jednom panelu. <strong>Klikneš na kartu a skript se spustí</strong>, bez hledání v menu File → Scripts. Skripty si roztřídíš do skupin a celou sadu přeneseš na jiný počítač v jednom souboru.</p>
+    </div>
+    <figure class="hero-shot">
+      <img src="../img/cs/main.png" width="1020" height="1356" alt="Panel Script Hub: nahoře hledání a tlačítka Přidat skript a Skupina, pod nimi karty skriptů ve skupinách Artboardy, Vrstvy a Export, dole patička s ikonami, číslem verze a Nápovědou">
+    </figure>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Obsah">
+      <p>Obsah</p>
+      <ol>
+        <li><a href="#start">Rychlý start</a></li>
+        <li><a href="#scripts">Skripty</a></li>
+        <li class="sub"><a href="#run">Spuštění</a></li>
+        <li class="sub"><a href="#new">Nový skript</a></li>
+        <li class="sub"><a href="#linked">Propojený soubor</a></li>
+        <li class="sub"><a href="#search">Hledání</a></li>
+        <li><a href="#groups">Skupiny</a></li>
+        <li class="sub"><a href="#group-new">Nová skupina</a></li>
+        <li class="sub"><a href="#group-menu">Menu skupiny</a></li>
+        <li class="sub"><a href="#group-order">Pořadí skupin</a></li>
+        <li><a href="#footer-tools">Nástroje v patičce</a></li>
+        <li class="sub"><a href="#select">Výběr více skriptů</a></li>
+        <li class="sub"><a href="#files">Import souborů .jsx</a></li>
+        <li class="sub"><a href="#backup">Záloha a přenos</a></li>
+        <li><a href="#tips">Tipy a omezení</a></li>
+        <li><a href="#messages">Hlášky panelu</a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <section id="start">
+        <div class="section-head">
+          <h2>Rychlý start</h2>
+          <p>Potřebuješ Photoshop 24.2 nebo novější a aspoň jeden skript ve formátu <code>.jsx</code>.</p>
+        </div>
+        <ol class="steps">
+          <li><b>Nainstaluj plugin</b><span>Otevři soubor <code>.ccx</code> dvojklikem. Instalaci dokončí aplikace Creative Cloud.</span></li>
+          <li><b>Otevři panel</b><span>Ve Photoshopu zvol v menu Plugins → Script Hub → Script Hub.</span></li>
+          <li><b>Přidej skripty</b><span>Ikonou <span class="ctl ico" role="img" aria-label="Import souborů .jsx"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span> v patičce načteš víc souborů najednou. Jeden skript vložíš přes <span class="ctl">+ Přidat skript</span>.</span></li>
+          <li><b>Klikni na kartu</b><span>Skript se hned provede v otevřeném dokumentu.</span></li>
+        </ol>
+      </section>
+
+      <section id="scripts">
+        <div class="section-head">
+          <span class="part-tag">Horní část a seznam</span>
+          <h2>Skripty</h2>
+          <p>Každý skript je jedna karta. Skripty bez skupiny leží nahoře, pod nimi jsou skupiny.</p>
+        </div>
+
+        <div class="feature" id="run">
+          <div><figure class="shot"><img src="../img/cs/error.png" width="1020" height="846" alt="Karta Přejmenovat artboardy a pod ní červený pruh s textem Chyba: Není otevřený žádný dokument a křížkem" loading="lazy"><figcaption>Chyba se ukáže přímo pod skriptem</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Spuštění: klik kamkoli na kartu</h3>
+            <p>Celá karta funguje jako tlačítko. Když skript doběhne v pořádku, panel nic nehlásí a výsledek vidíš v dokumentu.</p>
+            <dl class="controls">
+              <div><dt>Karta skriptu</dt><dd>Klik skript spustí. Dokud běží, stojí v patičce „Spouštím: …“.</dd></div>
+              <div><dt>Tužka</dt><dd>Vpravo na kartě. Otevře úpravu skriptu a nic nespustí.</dd></div>
+              <div><dt>Červený pruh</dt><dd>Text chyby, kterou skript nebo Photoshop vrátil. Zmizí po kliknutí na <span class="ctl">✕</span> nebo při dalším spuštění stejného skriptu.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="new">
+          <div><figure class="shot"><img src="../img/cs/edit.png" width="1020" height="1308" alt="Formulář nového skriptu: tlačítka Zrušit a Uložit skript, název Průhlednost 80 %, skupina Vrstvy, pole s kódem a tlačítko Importovat ze souboru" loading="lazy"><figcaption>Přidat skript</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Nový skript: vlož kód, nebo ho načti</h3>
+            <p>Stejný formulář slouží k přidání i k úpravě. Kód je běžný ExtendScript, tedy to, co najdeš v souborech <code>.jsx</code>.</p>
+            <dl class="controls">
+              <div><dt><span class="ctl">+ Přidat skript</span></dt><dd>Otevře prázdný formulář.</dd></div>
+              <div><dt>Název tlačítka</dt><dd>Text na kartě. Je povinný.</dd></div>
+              <div><dt>Skupina</dt><dd>Kam se karta zařadí. Bez výběru zůstane nahoře mimo skupiny.</dd></div>
+              <div><dt>Kód skriptu</dt><dd>Sem kód vlož nebo napiš.</dd></div>
+              <div><dt>Importovat ze souboru</dt><dd>Načte jeden soubor <code>.jsx</code> nebo <code>.js</code>, doplní název, pokud je prázdný, a skript <strong>rovnou uloží</strong>. Zrušit ho pak už neodebere.</dd></div>
+              <div><dt><span class="ctl primary">Uložit skript</span></dt><dd>Uloží a vrátí tě na seznam.</dd></div>
+              <div><dt><span class="ctl danger">Smazat</span></dt><dd>Je vidět jen u uloženého skriptu. Potřebuje druhé kliknutí do 4 sekund.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="linked">
+          <div><figure class="shot"><img src="../img/cs/linked.png" width="1020" height="1455" alt="Úprava skriptu načteného ze souboru: pod kódem je cesta k původnímu souboru a tlačítko Použít uložený kód" loading="lazy"><figcaption>Skript propojený se souborem</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Propojený soubor: skript běží z disku</h3>
+            <p>Skript načtený ze souboru zůstane s tím souborem propojený. Když soubor upravíš v editoru kódu, panel příště spustí novou verzi. Díky tomu fungují i skripty s <code>#include</code>.</p>
+            <dl class="controls">
+              <div><dt>Spouští se z…</dt><dd>Cesta k původnímu souboru. Když tu je, rozhoduje soubor na disku.</dd></div>
+              <div><dt>Použít uložený kód</dt><dd>Propojení zruší. Od uložení se spouští kód z pole nahoře.</dd></div>
+            </dl>
+            <div class="note warn"><b>Úprava v poli se u propojeného skriptu neprojeví</b><span>Dokud je skript propojený, spouští se soubor, ne text ve formuláři. Uprav buď soubor, nebo klikni na Použít uložený kód a ulož. Soubor nepřesouvej ani nemaž, jinak ho panel nenajde.</span></div>
+          </div>
+        </div>
+
+        <div class="feature" id="search">
+          <div><figure class="shot"><img src="../img/cs/search.png" width="1020" height="675" alt="V poli hledání je text vrstvy a v seznamu zůstala skupina Vrstvy s odpovídajícím skriptem" loading="lazy"><figcaption>Hledání podle názvu</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Hledání</h3>
+            <p>Piš do pole nahoře a seznam se hned zúží na skripty, které mají text v názvu. Na velikosti písmen nezáleží, na háčkách a čárkách ano.</p>
+            <dl class="controls">
+              <div><dt>Sbalené skupiny</dt><dd>Při hledání se samy rozbalí. Skupiny bez nálezu se schovají.</dd></div>
+              <div><dt>Návrat</dt><dd>Smaž text v poli a uvidíš zase všechno.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="groups">
+        <div class="section-head">
+          <span class="part-tag">Seznam</span>
+          <h2>Skupiny</h2>
+          <p>Skupina drží pohromadě skripty, které patří k sobě. Číslo v závorce říká, kolik jich v ní je.</p>
+        </div>
+
+        <div class="feature" id="group-new">
+          <div><figure class="shot"><img src="../img/cs/group.png" width="1020" height="585" alt="Okno Nová skupina s názvem Retuš a tlačítky Zrušit a Uložit" loading="lazy"><figcaption>Nová skupina</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Nová skupina</h3>
+            <dl class="controls">
+              <div><dt><span class="ctl">+ Skupina</span></dt><dd>Zeptá se na název a přidá skupinu na konec seznamu.</dd></div>
+              <div><dt>Klávesy</dt><dd>Enter název uloží, Esc okno zavře.</dd></div>
+              <div><dt>Jak ji naplnit</dt><dd>Skupinu vybereš u skriptu ve formuláři. Víc skriptů přesuneš najednou přes <a href="#select">výběr</a>.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="group-menu">
+          <div><figure class="shot"><img src="../img/cs/menu.png" width="1020" height="984" alt="Rozbalené menu skupiny Artboardy s položkami Přejmenovat, Zrušit skupinu a Smazat i se skripty" loading="lazy"><figcaption>Menu pod třemi tečkami</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Menu skupiny</h3>
+            <dl class="controls">
+              <div><dt>Šipka, název</dt><dd>Klik skupinu sbalí nebo rozbalí. Panel si to pamatuje.</dd></div>
+              <div><dt><span class="ctl">⋯</span></dt><dd>Otevře a zavře menu skupiny.</dd></div>
+              <div><dt>Přejmenovat</dt><dd>Změní název skupiny.</dd></div>
+              <div><dt>Zrušit skupinu</dt><dd>Odebere jen skupinu, hned a bez potvrzení. Skripty zůstanou a přesunou se nahoru mimo skupiny.</dd></div>
+              <div><dt>Smazat i se skripty</dt><dd>Odstraní skupinu i všechno v ní. Panel ukáže počet skriptů a čeká na druhé kliknutí do 4 sekund.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="group-order">
+          <div><figure class="shot"><img src="../img/cs/drag.png" width="1020" height="966" alt="Skupina Export se táhne nahoru, modrá čára nad skupinou Vrstvy ukazuje místo vložení" loading="lazy"><figcaption>Modrá čára = sem se skupina vloží</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Pořadí skupin</h3>
+            <p>Chyť skupinu za tečky vlevo a táhni nahoru nebo dolů. Modrá čára ukazuje, kam se po puštění zařadí. U okraje panelu se seznam posouvá sám.</p>
+            <p>Přesouvat jdou jen celé skupiny. Skripty uvnitř skupiny drží pořadí, ve kterém jsi je přidal.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="footer-tools">
+        <div class="section-head">
+          <span class="part-tag">Spodní část</span>
+          <h2>Nástroje v patičce</h2>
+          <p>Patička zůstává dole, i když seznam roluješ. Najeď myší na ikonu a ukáže se její název.</p>
+        </div>
+
+        <div class="feature">
+          <div><figure class="shot"><img src="../img/cs/footer.png" width="1020" height="288" alt="Patička panelu: čtyři ikony, popisek Vybrat více skriptů, číslo verze v1.0.0 a odkaz Nápověda" loading="lazy"><figcaption>Patička panelu</figcaption></figure></div>
+          <div class="feature-text">
+            <dl class="controls">
+              <div><dt><span class="ctl ico" role="img" aria-label="Export skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L4 5.5h2.7V10h2.6V5.5H12z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span></dt><dd><a href="#backup">Export skriptů</a> do jednoho souboru.</dd></div>
+              <div><dt><span class="ctl ico" role="img" aria-label="Import skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 1.5v4.5H4L8 10l4-4H9.3V1.5z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span></dt><dd><a href="#backup">Import skriptů</a> z tohoto souboru.</dd></div>
+              <div><dt><span class="ctl ico" role="img" aria-label="Vybrat více skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><g stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2" y="9" width="4.5" height="4.5" rx="1"/><path d="M3.2 4.8l1 1 1.6-2"/></g><path d="M8.5 4h5.5v1.5H8.5z M8.5 10.5h5.5V12H8.5z"/></svg></span></dt><dd><a href="#select">Výběr více skriptů</a> k přesunu nebo smazání.</dd></div>
+              <div><dt><span class="ctl ico" role="img" aria-label="Import souborů .jsx"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span></dt><dd><a href="#files">Import souborů .jsx</a>, i víc najednou.</dd></div>
+              <div><dt>Verze</dt><dd>Číslo verze. Na stejném místě se ukazují chyby panelu a průběh spuštění.</dd></div>
+              <div><dt>Nápověda</dt><dd>Stručný návod přímo v panelu, pod seznamem skriptů.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="select">
+          <div><figure class="shot"><img src="../img/cs/select.png" width="1020" height="1458" alt="Režim výběru: nahoře Vybráno 3, cílová skupina Export a tlačítka Přesunout a Smazat vybrané, v seznamu zaškrtnuté skripty" loading="lazy"><figcaption>Režim výběru</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Výběr více skriptů</h3>
+            <p>Ikona <span class="ctl ico" role="img" aria-label="Vybrat více skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><g stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2" y="9" width="4.5" height="4.5" rx="1"/><path d="M3.2 4.8l1 1 1.6-2"/></g><path d="M8.5 4h5.5v1.5H8.5z M8.5 10.5h5.5V12H8.5z"/></svg></span> přepne seznam do režimu výběru. Klik na kartu ji teď zaškrtne a nic se nespustí.</p>
+            <dl class="controls">
+              <div><dt>Zaškrtávátko skupiny</dt><dd>Vybere nebo zruší celou skupinu.</dd></div>
+              <div><dt><span class="ctl">Vybrat vše</span></dt><dd>Vybere všechny skripty. Když zrovna hledáš, jen ty nalezené. Druhý klik výběr zruší.</dd></div>
+              <div><dt><span class="ctl primary">Přesunout</span></dt><dd>Přesune vybrané do skupiny zvolené vlevo. Volba Bez skupiny je vrátí nahoru.</dd></div>
+              <div><dt><span class="ctl danger">Smazat vybrané</span></dt><dd>Smaže vybrané po druhém kliknutí do 4 sekund.</dd></div>
+              <div><dt><span class="ctl">Hotovo</span></dt><dd>Režim výběru ukončí beze změn.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="section-head" id="files">
+          <h3>Import souborů .jsx</h3>
+          <p>Nejrychlejší cesta, když už skripty máš na disku. Klikni na <span class="ctl ico" role="img" aria-label="Import souborů .jsx"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span> a označ v okně víc souborů najednou.</p>
+        </div>
+        <div class="variants cards">
+          <div class="variant"><h3>Kam přijdou</h3><p>Do skupiny Základní skripty, kterou panel podle potřeby založí. Karta dostane název souboru.</p></div>
+          <div class="variant"><h3>Zůstanou propojené</h3><p>Spouštějí se z původního souboru, takže fungují i <code>#include</code> a relativní cesty. <a href="#linked">Víc o propojení</a></p></div>
+          <div class="variant"><h3>Bez duplicit</h3><p>Soubor, který už v panelu je, se podruhé nepřidá.</p></div>
+        </div>
+
+        <div class="feature" id="backup">
+          <div><figure class="shot"><img src="../img/cs/import.png" width="1020" height="570" alt="Import sady: soubor obsahuje 7 skriptů a 3 skupiny, tlačítka Přidat k existujícím, Zrušit a Nahradit vše" loading="lazy"><figcaption>Import sady</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Záloha a přenos na jiný počítač</h3>
+            <p>Export <span class="ctl ico" role="img" aria-label="Export skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L4 5.5h2.7V10h2.6V5.5H12z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span> uloží všechny skripty a skupiny do jednoho souboru <code>.json</code>. Na druhém počítači ho načteš ikonou <span class="ctl ico" role="img" aria-label="Import skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 1.5v4.5H4L8 10l4-4H9.3V1.5z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span> a zvolíš, co s ním.</p>
+            <dl class="controls">
+              <div><dt>Přidat k existujícím</dt><dd>Nic nesmaže. Přesné duplicity přeskočí a skupiny se stejným názvem spojí.</dd></div>
+              <div><dt><span class="ctl danger">Nahradit vše</span></dt><dd>Smaže současné skripty i skupiny a nahradí je obsahem souboru. Potřebuje druhé kliknutí.</dd></div>
+            </dl>
+            <div class="note warn"><b>Odkazy na soubory se nepřenášejí</b><span>Z propojeného skriptu se vyexportuje kód načtený při importu. Pozdější změny souboru v něm nejsou a skripty s <code>#include</code> na novém počítači naimportuj znovu ze souborů.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tips">
+        <div class="section-head">
+          <h2>Tipy a omezení</h2>
+        </div>
+        <dl class="controls">
+          <div><dt>Jazyk panelu</dt><dd>V českém Photoshopu je panel česky, ve všech ostatních jazycích anglicky.</dd></div>
+          <div><dt>Jaké skripty fungují</dt><dd>ExtendScript, tedy soubory <code>.jsx</code> a <code>.js</code> psané pro Photoshop. Akce (<code>.atn</code>) ani pluginy sem nepatří.</dd></div>
+          <div><dt>Kde jsou data</dt><dd>Vložený kód je uložený v datové složce pluginu. Propojené soubory zůstávají tam, kde je máš.</dd></div>
+          <div><dt>Zálohuj si sadu</dt><dd>Export udělej po větších změnách a vždy před odinstalováním pluginu. Smazání skriptu v panelu nejde vrátit.</dd></div>
+          <div><dt>Cizí skripty</dt><dd>Skript může měnit dokumenty i soubory na disku. Spouštěj jen ty, kterým věříš, a nový skript zkus nejdřív na kopii.</dd></div>
+        </dl>
+      </section>
+
+      <section id="messages">
+        <div class="section-head">
+          <h2>Hlášky panelu</h2>
+          <p>Co nejčastější hlášky znamenají a co s nimi.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hláška</th><th>Co dělat</th></tr></thead>
+            <tbody>
+              <tr><td>Zatím žádné skripty. Klikni na „Přidat skript“.</td><td>Panel je prázdný. Přidej skript, nebo načti soubory ikonou <span class="ctl ico" role="img" aria-label="Import souborů .jsx"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span>.</td></tr>
+              <tr><td>Zadej název tlačítka.</td><td>Skript bez názvu uložit nejde. Vyplň první pole.</td></tr>
+              <tr><td>Skript „…“ je prázdný.</td><td>Karta nemá žádný kód. Otevři ji tužkou a kód vlož.</td></tr>
+              <tr><td>Původní soubor nelze otevřít: … Naimportuj skript znovu.</td><td>Soubor se přesunul nebo smazal. Vrať ho na místo, nebo ho v úpravě skriptu načti znovu. Spustit jde i poslední načtený kód: <a href="#linked">Použít uložený kód</a>.</td></tr>
+              <tr><td>Photoshop vrátil chybu při spuštění skriptu.</td><td>Skript skončil chybou bez popisu. Zkontroluj, že je otevřený dokument a vybraná správná vrstva.</td></tr>
+              <tr><td>Nic není vybráno</td><td>V režimu výběru nejdřív zaškrtni aspoň jeden skript.</td></tr>
+              <tr><td>Vyber cílovou skupinu</td><td>Před kliknutím na Přesunout zvol skupinu v seznamu vlevo.</td></tr>
+              <tr><td>Nepodařilo se naimportovat souborů: N</td><td>Ostatní soubory se přidaly. Zkontroluj, že ty zbylé jdou otevřít, a zkus je znovu.</td></tr>
+              <tr><td>Import selhal: Soubor neobsahuje sadu skriptů Script Hub.</td><td>Ikona <span class="ctl ico" role="img" aria-label="Import skriptů"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 1.5v4.5H4L8 10l4-4H9.3V1.5z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span> čte jen soubory z Exportu. Skripty <code>.jsx</code> načteš ikonou <span class="ctl ico" role="img" aria-label="Import souborů .jsx"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span>.</td></tr>
+              <tr><td>Konfigurace byla poškozená, záloha je v…</td><td>Uložená data nešla přečíst a panel začíná prázdný. Obnov sadu z posledního exportu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>Script Hub 1.0.0 · plugin pro Adobe Photoshop. Ukázky panelu jsou z verze 1.0.0, vzhled tlačítek se může ve Photoshopu mírně lišit.</footer>
+</div>
+</body>
+</html>

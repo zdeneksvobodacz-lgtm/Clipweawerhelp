@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Script Hub Guide</title>
+<meta name="description" content="Guide to the Script Hub panel for Adobe Photoshop: run scripts with one click, groups, .jsx import and backup.">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="cs" href="cs/index.html">
+<link rel="alternate" hreflang="x-default" href="index.html">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+/* Layout: úzký sticky obsah vlevo + čtecí sloupec; každá funkce = screenshot panelu vedle seznamu ovládacích prvků.
+   Vzhled stejný jako příručka Clip Weaver, rámečky podle tmavého motivu Photoshopu, písmo Selawik. */
+@font-face { font-family: "Selawik"; src: url("fonts/selawk.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Selawik"; src: url("fonts/selawksb.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Selawik"; src: url("fonts/selawkb.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
+:root {
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --ink: #1d1d1d;
+  --muted: #5e5e5e;
+  --line: #dadada;
+  --accent: #1473e6;       /* modrá Adobe, ztmavená pro čitelnost na bílé */
+  --accent-soft: #e6f0fc;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --panel: #535353;        /* pozadí panelu na screenshotech – stejné v obou režimech */
+  --panel-line: #6a6a6a;
+  --logo-mark: #00aeef;    /* modrá značka z loga */
+  --f-display: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a; --surface: #232323; --ink: #e8e8e8; --muted: #a3a3a3; --line: #383838;
+    --accent: #2d8ceb; --accent-soft: #16263a; --warn: #e2b155; --warn-soft: #2a2214;
+    --panel: #535353; --panel-line: #6a6a6a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a1a; --surface: #232323; --ink: #e8e8e8; --muted: #a3a3a3; --line: #383838;
+  --accent: #2d8ceb; --accent-soft: #16263a; --warn: #e2b155; --warn-soft: #2a2214;
+  --panel: #535353; --panel-line: #6a6a6a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1.logo { line-height: 0; }
+h1.logo svg { display: block; width: clamp(200px, 32vw, 300px); max-width: 100%; height: auto; }
+.lg-t { fill: var(--ink); }
+.lg-m { fill: var(--logo-mark); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding-top: clamp(48px, 6vw, 64px); }
+
+/* Logo ZS v levém horním rohu stránky (odroluje se se stránkou) */
+.zs-logo { position: absolute; top: 16px; left: max(16px, env(safe-area-inset-left, 0px)); width: clamp(40px, 6vw, 56px); height: auto; display: block; }
+.zs-ink { fill: #231f20; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zs-ink { fill: #fff; } }
+:root[data-theme="dark"] .zs-ink { fill: #fff; }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  padding-block: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 48px);
+}
+.hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.eyebrow {
+  font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.hero-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 34em; }
+.lead strong { color: var(--ink); font-weight: 600; }
+/* Panel v mírném 3D náklonu (stejný screenshot jako ve velikosti 1:1 níž) */
+.hero-shot { justify-self: center; width: 100%; max-width: 400px; margin: 0; perspective: 1600px; padding-block: 12px; }
+.hero-shot img {
+  display: block; width: 100%; height: auto; border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  transform: rotateY(-16deg) rotateX(5deg) rotateZ(-1deg);
+  box-shadow: 28px 38px 60px -28px rgba(0, 0, 0, .6);
+}
+@media (prefers-reduced-motion: reduce) { .hero-shot img { transform: none; } }
+
+/* Přepínač jazyka (jen samostatný web) */
+.lang-switch { display: flex; gap: 6px; font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; }
+.lang-switch a { text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+.lang-switch a:hover { color: var(--ink); border-color: var(--accent); }
+.lang-switch a[aria-current="page"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- Screenshot frame ---------- */
+.shot {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption {
+  font-family: var(--f-mono); font-size: 0.74rem; color: #9a9a9a; letter-spacing: 0.02em;
+  padding: 8px 12px; border-top: 1px solid var(--panel-line);
+}
+.shots { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- Main layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding-block: 16px 80px;
+}
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; }
+.toc p { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); }
+.toc a { display: block; padding: 5px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 0.95rem; line-height: 1.35; }
+.toc a:hover { color: var(--ink); border-left-color: var(--accent); }
+.toc .sub a { padding-left: 24px; font-size: 0.88rem; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 72px; }
+section { display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 24px; }
+.section-head { display: flex; flex-direction: column; gap: 10px; max-width: 42em; }
+.section-head p { color: var(--muted); font-size: 1.08rem; }
+.part-tag {
+  align-self: flex-start; font-family: var(--f-mono); font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+/* Funkce: screenshot + popis ovládání */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+  scroll-margin-top: 24px;
+}
+.feature > div { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.feature .shot { max-width: 520px; }
+.feature-text > p { max-width: 36em; }
+.feature.wide { grid-template-columns: minmax(0, 1fr); }
+
+.controls { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.controls > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.controls dt { min-width: 0; }
+.controls dd { margin: 0; min-width: 0; color: var(--ink); line-height: 1.5; }
+.controls dd .muted { color: var(--muted); }
+
+/* Názvy prvků tak, jak vypadají v panelu */
+.ctl {
+  /* inline (ne inline-block): rámeček nezvětšuje výšku řádku, takže se tlačítka v textu nepřekrývají */
+  display: inline; font-family: var(--f-body); font-weight: 400; font-size: 0.8em;
+  padding: 0.05em 0.45em; border-radius: 3px;
+  background: var(--panel); color: #e6e6e6; border: 1px solid #4a4a4a; white-space: nowrap;
+}
+.ctl.btn { text-transform: uppercase; letter-spacing: 0.06em; }
+.ctl.primary { border-color: #2d8ceb; }
+.ctl.ghost { color: #8a8a8a; }
+.ctl.num, .ctl .seedn { color: #2d8ceb; }
+.tc { font-family: var(--f-mono); font-weight: 700; font-size: 0.9em; letter-spacing: 0.02em; white-space: nowrap; }
+
+/* Varianty vedle sebe */
+.variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.variant { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.variant h3 { font-size: 1.05rem; }
+.variant p { color: var(--muted); font-size: 0.98rem; }
+.variants.cards .variant { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; gap: 6px; }
+
+/* Poznámky */
+.note {
+  border-radius: 10px; padding: 14px 18px; background: var(--accent-soft);
+  display: flex; flex-direction: column; gap: 4px; max-width: 46em;
+}
+.note b { font-family: var(--f-display); font-weight: 600; }
+.note.warn { background: var(--warn-soft); }
+.note.warn b { color: var(--warn); }
+
+/* Kroky rychlého startu */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; counter-reset: step; }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.steps li::before { content: counter(step); font-family: var(--f-mono); font-weight: 700; font-size: 0.8rem; color: var(--accent); }
+.steps b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; }
+.steps li > span { color: var(--muted); font-size: 0.97rem; line-height: 1.5; }
+
+/* Tabulka hlášek */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.96rem; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-family: var(--f-mono); font-size: 0.84rem; width: 46%; }
+footer { border-top: 1px solid var(--line); padding-block: 24px 40px; color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-shot { max-width: 340px; justify-self: start; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .toc ol { flex-direction: row; flex-wrap: wrap; border-left: 0; gap: 6px; }
+  .toc .sub { display: none; }
+  .toc a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; margin: 0; background: var(--surface); }
+  .feature { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .controls > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---------- Script Hub ---------- */
+h1.logo { display: flex; align-items: center; gap: clamp(14px, 2vw, 22px); line-height: 1; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; letter-spacing: -0.025em; }
+h1.logo svg { width: auto; height: 1.35em; flex-shrink: 0; overflow: visible; }
+.ic-d { fill: #132034; } .ic-b { fill: #52a0d8; } .ic-w { fill: #fff; }
+.shot figcaption { background: #2b2b2b; color: #b8b8b8; border-top-color: #2b2b2b; }
+.feature { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+.feature .shot { max-width: 380px; }
+.hero-shot { max-width: 350px; }
+.hero-shot img { border-color: #6a6a6a; }
+.ctl { background: #404040; border-color: #6a6a6a; }
+.ctl.primary { background: #1473e6; border-color: #1473e6; color: #fff; }
+.ctl.danger { color: #ff9aa0; border-color: #f76d74; }
+.ctl.ico { display: inline-flex; vertical-align: -0.35em; padding: 4px; }
+.ctl.ico svg { width: 18px; height: 18px; fill: currentColor; }
+.ctl.ico svg g { fill: none; stroke: currentColor; }
+code { font-family: var(--f-mono); font-size: 0.88em; }
+@media (max-width: 900px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+/* víc vzduchu mezi bloky: snímky panelu jsou vysoké */
+.feature + .feature, .feature + .section-head, .variants + .feature { margin-top: 30px; }
+/* tmavě modrá z ikony na tmavém pozadí splývá, proto je tam o stupeň světlejší */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ic-d { fill: #21395c; } }
+:root[data-theme="dark"] .ic-d { fill: #21395c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="zs-logo" viewBox="0 0 442.86 442.86" role="img" aria-label="ZS logo"><title>ZS</title><path class="zs-ink" d="M442.86,442.86H0V0h442.86v442.86ZM34,408.86h374.86V34H34v374.86Z"/><path class="zs-ink" d="M319.62,343.17H126.91c-6.4,0-12.23-3.71-14.93-9.52-2.7-5.81-1.79-12.65,2.33-17.55l47.24-56.1c3.13-3.72,7.74-5.86,12.59-5.86h.05l51.53.16-38.5-43.38c-9.72-9.98-12.61-22.69-7.72-34.11,5.21-12.16,18.87-20.8,32.69-20.8.19,0,.38,0,.57,0l36.55-.02,18.46-21.94H110.45v-32.93h192.71c6.4,0,12.23,3.71,14.93,9.52,2.7,5.8,1.79,12.65-2.33,17.55l-46.16,54.86c-3.13,3.72-7.73,5.86-12.59,5.86l-44.38.02h0c-.13,0-.27,0-.4,0-.09,0-.26.02-.41.05l40.73,45.89c.15.17.3.34.44.51l.52.64c7.53,9.21,9.19,21.68,4.33,32.55-4.86,10.86-15.26,17.94-27.14,18.48l-3.37.15c-.27.01-.53.02-.8.02l-44.71-.14-19.49,23.14h157.32v32.93Z"/></svg>
+
+  <header class="hero">
+    <div class="hero-text">
+      <div class="hero-top">
+        <span class="eyebrow">Adobe Photoshop plugin · Ver 1.0.0</span>
+        <nav class="lang-switch" aria-label="Language"><a href="index.html" hreflang="en" aria-current="page">EN</a><a href="cs/index.html" hreflang="cs" lang="cs">CZ</a></nav>
+      </div>
+      <h1 class="logo"><svg viewBox="0 0 71.25 84.88" aria-hidden="true"><path class="ic-b" d="M40.83,13.61H7.33c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V28.41l-16.8-14.81Z"/><path class="ic-d" d="M45.37,9.07H11.87c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V23.88l-16.8-14.81Z"/><path class="ic-b" d="M49.91,4.54H16.4c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V19.34l-16.8-14.81Z"/><path class="ic-d" d="M54.44,0H20.94c-4.05,0-7.33,3.04-7.33,6.78v57.72c0,3.75,3.28,6.78,7.33,6.78h42.97c4.05,0,7.33-3.04,7.33-6.78V14.81L54.44,0Z"/><path class="ic-b" d="M54.44,0l-.1,9.03c-.04,3.18,2.53,5.77,5.71,5.77h11.2L54.44,0Z"/><path class="ic-w" d="M25.89,65.33c-.26,0-.51-.1-.71-.29l-4.27-4.27c-.19-.19-.29-.44-.29-.71s.11-.52.29-.71l4.27-4.27c.39-.39,1.02-.39,1.41,0s.39,1.02,0,1.41l-3.56,3.56,3.56,3.56c.39.39.39,1.02,0,1.41-.2.2-.45.29-.71.29Z"/><path class="ic-w" d="M31.73,65.33c-.26,0-.51-.1-.71-.29-.39-.39-.39-1.03,0-1.42l3.58-3.55-3.55-3.57c-.39-.39-.39-1.03,0-1.41.39-.39,1.02-.39,1.41,0l4.25,4.28c.19.19.29.44.29.71,0,.27-.11.52-.29.71l-4.28,4.25c-.2.19-.45.29-.71.29Z"/><path class="ic-b" d="M38.53,45.27l12.04-9.45c.93-.73.93-2.13,0-2.86l-12.08-9.48c-1.19-.94-2.94-.08-2.94,1.43l.04,18.93c0,1.52,1.75,2.36,2.94,1.43Z"/></svg><span>Script Hub</span></h1>
+      <p class="lead">All your scripts in one panel. <strong>Click a card and the script runs</strong>, with no digging through File → Scripts. Sort scripts into groups and move the whole set to another computer in a single file.</p>
+    </div>
+    <figure class="hero-shot">
+      <img src="img/en/main.png" width="1020" height="1356" alt="The Script Hub panel: search and the Add script and Group buttons at the top, script cards in the Artboards, Layers and Export groups below, and a footer with icons, the version number and Help">
+    </figure>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Contents">
+      <p>Contents</p>
+      <ol>
+        <li><a href="#start">Quick start</a></li>
+        <li><a href="#scripts">Scripts</a></li>
+        <li class="sub"><a href="#run">Running</a></li>
+        <li class="sub"><a href="#new">New script</a></li>
+        <li class="sub"><a href="#linked">Linked file</a></li>
+        <li class="sub"><a href="#search">Search</a></li>
+        <li><a href="#groups">Groups</a></li>
+        <li class="sub"><a href="#group-new">New group</a></li>
+        <li class="sub"><a href="#group-menu">Group menu</a></li>
+        <li class="sub"><a href="#group-order">Group order</a></li>
+        <li><a href="#footer-tools">Footer tools</a></li>
+        <li class="sub"><a href="#select">Selecting several scripts</a></li>
+        <li class="sub"><a href="#files">.jsx file import</a></li>
+        <li class="sub"><a href="#backup">Backup and transfer</a></li>
+        <li><a href="#tips">Tips and limits</a></li>
+        <li><a href="#messages">Panel messages</a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <section id="start">
+        <div class="section-head">
+          <h2>Quick start</h2>
+          <p>You need Photoshop 24.2 or later and at least one <code>.jsx</code> script.</p>
+        </div>
+        <ol class="steps">
+          <li><b>Install the plugin</b><span>Double-click the <code>.ccx</code> file. The Creative Cloud app finishes the installation.</span></li>
+          <li><b>Open the panel</b><span>In Photoshop, choose Plugins → Script Hub → Script Hub.</span></li>
+          <li><b>Add scripts</b><span>The <span class="ctl ico" role="img" aria-label="Import .jsx files"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span> icon in the footer loads several files at once. To paste a single script, use <span class="ctl">+ Add script</span>.</span></li>
+          <li><b>Click a card</b><span>The script runs right away in the open document.</span></li>
+        </ol>
+      </section>
+
+      <section id="scripts">
+        <div class="section-head">
+          <span class="part-tag">Top and list</span>
+          <h2>Scripts</h2>
+          <p>Each script is one card. Scripts without a group sit at the top, groups follow below.</p>
+        </div>
+
+        <div class="feature" id="run">
+          <div><figure class="shot"><img src="img/en/error.png" width="1020" height="846" alt="The Rename artboards card with a red bar below it reading Error: No document is open, with a close button" loading="lazy"><figcaption>Errors appear right under the script</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Running: click anywhere on the card</h3>
+            <p>The whole card is a button. When a script finishes without a problem, the panel stays quiet and you see the result in your document.</p>
+            <dl class="controls">
+              <div><dt>Script card</dt><dd>A click runs the script. While it runs, the footer says “Running: …”.</dd></div>
+              <div><dt>Pencil</dt><dd>On the right of the card. Opens the script for editing and runs nothing.</dd></div>
+              <div><dt>Red bar</dt><dd>The error returned by the script or Photoshop. It goes away when you click <span class="ctl">✕</span> or run the same script again.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="new">
+          <div><figure class="shot"><img src="img/en/edit.png" width="1020" height="1308" alt="New script form: Cancel and Save script buttons, name Opacity 80%, group Layers, the code field and an Import from file button" loading="lazy"><figcaption>Add script</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>New script: paste the code or load it</h3>
+            <p>The same form is used for adding and editing. The code is regular ExtendScript, the kind you find in <code>.jsx</code> files.</p>
+            <dl class="controls">
+              <div><dt><span class="ctl">+ Add script</span></dt><dd>Opens an empty form.</dd></div>
+              <div><dt>Button name</dt><dd>The text on the card. Required.</dd></div>
+              <div><dt>Group</dt><dd>Where the card goes. If you pick nothing, it stays at the top outside the groups.</dd></div>
+              <div><dt>Script code</dt><dd>Paste or write the code here.</dd></div>
+              <div><dt>Import from file</dt><dd>Loads one <code>.jsx</code> or <code>.js</code> file, fills in the name if it is empty and <strong>saves the script immediately</strong>. Cancel no longer removes it after that.</dd></div>
+              <div><dt><span class="ctl primary">Save script</span></dt><dd>Saves and takes you back to the list.</dd></div>
+              <div><dt><span class="ctl danger">Delete</span></dt><dd>Shown only for a saved script. Needs a second click within 4 seconds.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="linked">
+          <div><figure class="shot"><img src="img/en/linked.png" width="1020" height="1455" alt="Editing a script loaded from a file: below the code is the path to the original file and a Use stored code button" loading="lazy"><figcaption>A script linked to its file</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Linked file: the script runs from disk</h3>
+            <p>A script loaded from a file stays linked to that file. Change the file in your code editor and the panel runs the new version next time. This is also why scripts with <code>#include</code> work.</p>
+            <dl class="controls">
+              <div><dt>Runs from…</dt><dd>The path to the original file. When it is shown, the file on disk is what runs.</dd></div>
+              <div><dt>Use stored code</dt><dd>Removes the link. Once you save, the code in the field above runs instead.</dd></div>
+            </dl>
+            <div class="note warn"><b>Edits in the code field don’t affect a linked script</b><span>While a script is linked, the file runs, not the text in the form. Either edit the file, or click Use stored code and save. Don’t move or delete the file, or the panel won’t find it.</span></div>
+          </div>
+        </div>
+
+        <div class="feature" id="search">
+          <div><figure class="shot"><img src="img/en/search.png" width="1020" height="675" alt="The search field contains layers and the list shows only the Layers group with matching scripts" loading="lazy"><figcaption>Searching by name</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Search</h3>
+            <p>Type in the field at the top and the list narrows to scripts with that text in their name. Upper and lower case don’t matter, accents do.</p>
+            <dl class="controls">
+              <div><dt>Collapsed groups</dt><dd>They open by themselves while you search. Groups with no match are hidden.</dd></div>
+              <div><dt>Going back</dt><dd>Clear the field to see everything again.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="groups">
+        <div class="section-head">
+          <span class="part-tag">List</span>
+          <h2>Groups</h2>
+          <p>A group keeps related scripts together. The number in brackets is how many it holds.</p>
+        </div>
+
+        <div class="feature" id="group-new">
+          <div><figure class="shot"><img src="img/en/group.png" width="1020" height="585" alt="New group box with the name Retouching and Cancel and Save buttons" loading="lazy"><figcaption>New group</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>New group</h3>
+            <dl class="controls">
+              <div><dt><span class="ctl">+ Group</span></dt><dd>Asks for a name and adds the group at the end of the list.</dd></div>
+              <div><dt>Keys</dt><dd>Enter saves the name, Esc closes the box.</dd></div>
+              <div><dt>Filling it</dt><dd>Pick the group in a script’s form. To move several scripts at once, use <a href="#select">selection</a>.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="group-menu">
+          <div><figure class="shot"><img src="img/en/menu.png" width="1020" height="984" alt="The open menu of the Artboards group with Rename, Ungroup and Delete with scripts" loading="lazy"><figcaption>The three-dot menu</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Group menu</h3>
+            <dl class="controls">
+              <div><dt>Arrow, name</dt><dd>A click collapses or expands the group. The panel remembers it.</dd></div>
+              <div><dt><span class="ctl">⋯</span></dt><dd>Opens and closes the group menu.</dd></div>
+              <div><dt>Rename</dt><dd>Changes the group name.</dd></div>
+              <div><dt>Ungroup</dt><dd>Removes only the group, at once and without asking. Its scripts stay and move to the top, outside the groups.</dd></div>
+              <div><dt>Delete with scripts</dt><dd>Removes the group and everything in it. The panel shows the number of scripts and waits for a second click within 4 seconds.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="group-order">
+          <div><figure class="shot"><img src="img/en/drag.png" width="1020" height="966" alt="The Export group being dragged up, with a blue line above the Layers group marking where it will land" loading="lazy"><figcaption>The blue line marks the drop position</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Group order</h3>
+            <p>Grab a group by the dots on the left and drag it up or down. The blue line shows where it will land. Near the edge of the panel the list scrolls by itself.</p>
+            <p>Only whole groups can be reordered. Scripts inside a group keep the order in which you added them.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="footer-tools">
+        <div class="section-head">
+          <span class="part-tag">Bottom</span>
+          <h2>Footer tools</h2>
+          <p>The footer stays in place while the list scrolls. Hover over an icon to see its name.</p>
+        </div>
+
+        <div class="feature">
+          <div><figure class="shot"><img src="img/en/footer.png" width="1020" height="288" alt="The panel footer: four icons, the Select multiple scripts tooltip, version number v1.0.0 and the Help link" loading="lazy"><figcaption>The panel footer</figcaption></figure></div>
+          <div class="feature-text">
+            <dl class="controls">
+              <div><dt><span class="ctl ico" role="img" aria-label="Export scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L4 5.5h2.7V10h2.6V5.5H12z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span></dt><dd><a href="#backup">Export scripts</a> to a single file.</dd></div>
+              <div><dt><span class="ctl ico" role="img" aria-label="Import scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 1.5v4.5H4L8 10l4-4H9.3V1.5z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span></dt><dd><a href="#backup">Import scripts</a> from that file.</dd></div>
+              <div><dt><span class="ctl ico" role="img" aria-label="Select multiple scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><g stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2" y="9" width="4.5" height="4.5" rx="1"/><path d="M3.2 4.8l1 1 1.6-2"/></g><path d="M8.5 4h5.5v1.5H8.5z M8.5 10.5h5.5V12H8.5z"/></svg></span></dt><dd><a href="#select">Select multiple scripts</a> to move or delete.</dd></div>
+              <div><dt><span class="ctl ico" role="img" aria-label="Import .jsx files"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span></dt><dd><a href="#files">Import .jsx files</a>, several at once if you like.</dd></div>
+              <div><dt>Version</dt><dd>The version number. Panel errors and the running status appear in the same place.</dd></div>
+              <div><dt>Help</dt><dd>A short guide inside the panel, below the script list.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="feature" id="select">
+          <div><figure class="shot"><img src="img/en/select.png" width="1020" height="1458" alt="Selection mode: Selected 3 at the top, target group Export, Move and Delete selected buttons, and ticked scripts in the list" loading="lazy"><figcaption>Selection mode</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Selecting several scripts</h3>
+            <p>The <span class="ctl ico" role="img" aria-label="Select multiple scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><g stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2" y="9" width="4.5" height="4.5" rx="1"/><path d="M3.2 4.8l1 1 1.6-2"/></g><path d="M8.5 4h5.5v1.5H8.5z M8.5 10.5h5.5V12H8.5z"/></svg></span> icon switches the list to selection mode. Clicking a card now ticks it and nothing runs.</p>
+            <dl class="controls">
+              <div><dt>Group checkbox</dt><dd>Selects or clears the whole group.</dd></div>
+              <div><dt><span class="ctl">Select all</span></dt><dd>Selects every script, or only the matches while you are searching. A second click clears them.</dd></div>
+              <div><dt><span class="ctl primary">Move</span></dt><dd>Moves the selected scripts to the group chosen on the left. No group puts them back at the top.</dd></div>
+              <div><dt><span class="ctl danger">Delete selected</span></dt><dd>Deletes the selected scripts after a second click within 4 seconds.</dd></div>
+              <div><dt><span class="ctl">Done</span></dt><dd>Leaves selection mode without changing anything.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="section-head" id="files">
+          <h3>.jsx file import</h3>
+          <p>The quickest way if your scripts are already on disk. Click <span class="ctl ico" role="img" aria-label="Import .jsx files"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span> and select several files in the dialog.</p>
+        </div>
+        <div class="variants cards">
+          <div class="variant"><h3>Where they go</h3><p>Into the Basic scripts group, which the panel creates when needed. Each card takes the file’s name.</p></div>
+          <div class="variant"><h3>They stay linked</h3><p>They run from the original file, so <code>#include</code> and relative paths work. <a href="#linked">More about linking</a></p></div>
+          <div class="variant"><h3>No duplicates</h3><p>A file that is already in the panel is not added again.</p></div>
+        </div>
+
+        <div class="feature" id="backup">
+          <div><figure class="shot"><img src="img/en/import.png" width="1020" height="570" alt="Importing a set: the file contains 7 scripts and 3 groups, with Add to existing, Cancel and Replace all buttons" loading="lazy"><figcaption>Importing a set</figcaption></figure></div>
+          <div class="feature-text">
+            <h3>Backup and moving to another computer</h3>
+            <p>Export <span class="ctl ico" role="img" aria-label="Export scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L4 5.5h2.7V10h2.6V5.5H12z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span> saves all scripts and groups to one <code>.json</code> file. On the other computer, load it with <span class="ctl ico" role="img" aria-label="Import scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 1.5v4.5H4L8 10l4-4H9.3V1.5z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span> and choose what to do with it.</p>
+            <dl class="controls">
+              <div><dt>Add to existing</dt><dd>Deletes nothing. Exact duplicates are skipped and groups with the same name are merged.</dd></div>
+              <div><dt><span class="ctl danger">Replace all</span></dt><dd>Deletes your current scripts and groups and replaces them with the file’s contents. Needs a second click.</dd></div>
+            </dl>
+            <div class="note warn"><b>File links are not transferred</b><span>For a linked script, the export holds the code as it was when you imported it. Later changes to the file are not included, and scripts with <code>#include</code> need to be imported from their files again on the new computer.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tips">
+        <div class="section-head">
+          <h2>Tips and limits</h2>
+        </div>
+        <dl class="controls">
+          <div><dt>Panel language</dt><dd>The panel is in Czech when Photoshop is in Czech, and in English for every other language.</dd></div>
+          <div><dt>Which scripts work</dt><dd>ExtendScript, meaning <code>.jsx</code> and <code>.js</code> files written for Photoshop. Actions (<code>.atn</code>) and plugins don’t belong here.</dd></div>
+          <div><dt>Where the data lives</dt><dd>Pasted code is stored in the plugin’s data folder. Linked files stay where you keep them.</dd></div>
+          <div><dt>Back up your set</dt><dd>Export after bigger changes and always before uninstalling the plugin. Deleting a script in the panel can’t be undone.</dd></div>
+          <div><dt>Scripts from others</dt><dd>A script can change documents and files on disk. Run only the ones you trust, and try a new script on a copy first.</dd></div>
+        </dl>
+      </section>
+
+      <section id="messages">
+        <div class="section-head">
+          <h2>Panel messages</h2>
+          <p>What the most common messages mean and what to do about them.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+            <tbody>
+              <tr><td>No scripts yet. Click “Add script”.</td><td>The panel is empty. Add a script, or load files with the <span class="ctl ico" role="img" aria-label="Import .jsx files"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span> icon.</td></tr>
+              <tr><td>Enter a button name.</td><td>A script can’t be saved without a name. Fill in the first field.</td></tr>
+              <tr><td>Script “…” is empty.</td><td>The card has no code. Open it with the pencil and paste some in.</td></tr>
+              <tr><td>Can’t open the original file: … Import the script again.</td><td>The file was moved or deleted. Put it back, or load it again in the script’s form. You can also run the last loaded code: <a href="#linked">Use stored code</a>.</td></tr>
+              <tr><td>Photoshop returned an error while running the script.</td><td>The script failed without a description. Check that a document is open and the right layer is selected.</td></tr>
+              <tr><td>Nothing selected</td><td>In selection mode, tick at least one script first.</td></tr>
+              <tr><td>Pick a target group</td><td>Choose a group in the list on the left before clicking Move.</td></tr>
+              <tr><td>Couldn’t import files: N</td><td>The other files were added. Check that the remaining ones can be opened and try them again.</td></tr>
+              <tr><td>Import failed: The file does not contain a Script Hub set.</td><td>The <span class="ctl ico" role="img" aria-label="Import scripts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 1.5v4.5H4L8 10l4-4H9.3V1.5z M2 11v3h12v-3h-1.5v1.5h-9V11z"/></svg></span> icon reads only files made by Export. Load <code>.jsx</code> scripts with <span class="ctl ico" role="img" aria-label="Import .jsx files"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6.5L13 4.5V15H3z M7.25 7v2h-2v1.5h2v2h1.5v-2h2V9h-2V7z"/></svg></span>.</td></tr>
+              <tr><td>The configuration was corrupted, a backup is in…</td><td>The saved data couldn’t be read and the panel starts empty. Restore your set from the last export.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>Script Hub 1.0.0 · Adobe Photoshop plugin. Panel previews show version 1.0.0; buttons may look slightly different in Photoshop.</footer>
+</div>
+</body>
+</html>
