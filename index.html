@@ -1,39 +1,338 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zdenek Design</title>
+<meta name="claude:search" content="A one-screen holding page for a personal design website that is being rebuilt. A glass 3D ZS monogram sits in front of the huge words Under Reconstruction and bends them like a lens, over a black background with faint white light along its left and right edges. The logo stays still and tilts toward the cursor while the title drifts the other way and splits into red, green and blue copies as the pointer moves, and a small footer gives a contact address. Also known as a coming soon, maintenance or under construction page.">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&display=swap" rel="stylesheet">
 <style>
-@font-face { font-family: "Selawik"; src: url("clipweaverhelp/fonts/selawk.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Selawik"; src: url("clipweaverhelp/fonts/selawksb.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Selawik"; src: url("clipweaverhelp/fonts/selawkb.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
-:root { --bg: #f2f2f2; --ink: #1d1d1d; --mark: #00aeef; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #1a1a1a; --ink: #e8e8e8; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --bg: #1a1a1a; --ink: #e8e8e8; color-scheme: dark; }
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; display: grid; place-items: center; padding: 16px;
-  background: var(--bg); color: var(--ink);
-  font-family: "Selawik", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
-}
-h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 4.5rem); font-weight: 700; letter-spacing: -0.02em; text-align: center; }
-.zs-logo { position: fixed; top: max(16px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); width: clamp(40px, 6vw, 56px); height: auto; display: block; }
-.zs-ink { fill: #231f20; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zs-ink { fill: #fff; } }
-:root[data-theme="dark"] .zs-ink { fill: #fff; }
-h1::after { content: ""; display: block; width: 56px; height: 4px; margin: 20px auto 0; border-radius: 2px; background: var(--mark); }
+:root{color-scheme:dark;--bg:#000;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Special Gothic Expanded One",system-ui,sans-serif;overflow:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
+.gl #gl{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* shown before WebGL is ready, and instead of it when WebGL is missing */
+#fallback{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:4vw;
+  background:var(--bg);
+  font-weight:400;font-size:clamp(28px,8.4vw,150px);line-height:.95;letter-spacing:-.02em;color:transparent;transition:opacity .8s}
+.nogl #fallback{color:var(--ink)}
+.gl #fallback{opacity:0;pointer-events:none}
+
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;
+  padding:16px clamp(16px,3vw,40px) max(16px,env(safe-area-inset-bottom));font-size:14px;font-weight:400}
+footer p{margin:0;padding:8px 14px;border-radius:999px;background:rgb(255 255 255/.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+footer a{color:inherit;font-weight:400;text-decoration-thickness:1px;text-underline-offset:3px}
+footer a:focus-visible{outline:2px solid #ffd23f;outline-offset:3px;border-radius:4px}
+@media(max-width:600px){footer{justify-content:center;text-align:center;font-size:13px}}
+
+/* light tuner */
+#tuner{position:fixed;top:16px;right:16px;z-index:5;width:min(300px,calc(100vw - 32px));font:13px/1.4 system-ui,sans-serif;color:#eee;
+  background:rgb(20 20 20/.82);border:1px solid rgb(255 255 255/.12);border-radius:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tuner summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:14px}
+#tuner details>:not(summary){margin-inline:14px}
+#tuner label{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+#tuner output{font-variant-numeric:tabular-nums;color:#fff}
+#tuner input{width:calc(100% - 28px);height:28px;accent-color:#fff}
+#tuner .t-btns{display:flex;gap:8px;margin-top:10px}
+#tuner button{flex:1;min-height:36px;border-radius:8px;border:1px solid rgb(255 255 255/.2);background:rgb(255 255 255/.08);color:#fff;font:inherit;cursor:pointer}
+#tuner button:hover{background:rgb(255 255 255/.16)}
+#tuner :focus-visible{outline:2px solid #fff;outline-offset:2px}
+#tuner p{margin-block:8px 12px;color:#bbb;overflow-wrap:anywhere;min-height:1em}
 </style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
 </head>
 <body>
-<svg class="zs-logo" viewBox="0 0 442.86 442.86" role="img" aria-label="ZS logo"><title>ZS</title><path class="zs-ink" d="M442.86,442.86H0V0h442.86v442.86ZM34,408.86h374.86V34H34v374.86Z"/><path class="zs-ink" d="M319.62,343.17H126.91c-6.4,0-12.23-3.71-14.93-9.52-2.7-5.81-1.79-12.65,2.33-17.55l47.24-56.1c3.13-3.72,7.74-5.86,12.59-5.86h.05l51.53.16-38.5-43.38c-9.72-9.98-12.61-22.69-7.72-34.11,5.21-12.16,18.87-20.8,32.69-20.8.19,0,.38,0,.57,0l36.55-.02,18.46-21.94H110.45v-32.93h192.71c6.4,0,12.23,3.71,14.93,9.52,2.7,5.8,1.79,12.65-2.33,17.55l-46.16,54.86c-3.13,3.72-7.73,5.86-12.59,5.86l-44.38.02h0c-.13,0-.27,0-.4,0-.09,0-.26.02-.41.05l40.73,45.89c.15.17.3.34.44.51l.52.64c7.53,9.21,9.19,21.68,4.33,32.55-4.86,10.86-15.26,17.94-27.14,18.48l-3.37.15c-.27.01-.53.02-.8.02l-44.71-.14-19.49,23.14h157.32v32.93Z"/></svg>
-<h1>Coming soon</h1>
+<h1 class="sr">Under Reconstruction</h1>
+<script>setTimeout(()=>{const r=document.documentElement;if(!r.classList.contains('gl'))r.classList.add('nogl')},6000)</script>
+<div id="fallback" aria-hidden="true">UNDER<br>RECON&shy;STRUCTION</div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<footer>
+  <p>The site is being rebuilt. Back soon.</p>
+  <p>Contact: <a id="mail" href="mailto:zdeneksvoboda.cz@gmail.com">zdeneksvoboda.cz@gmail.com</a></p>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import {SVGLoader} from 'three/addons/loaders/SVGLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+{
+// ZS monogram (viewBox 0 0 442.86 442.86): frame + letters
+const ZS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442.86 442.86">
+<path d="M442.86,442.86H0V0h442.86v442.86ZM34,408.86h374.86V34H34v374.86Z"/>
+<path d="M319.62,343.17H126.91c-6.4,0-12.23-3.71-14.93-9.52-2.7-5.81-1.79-12.65,2.33-17.55l47.24-56.1c3.13-3.72,7.74-5.86,12.59-5.86h.05l51.53.16-38.5-43.38c-9.72-9.98-12.61-22.69-7.72-34.11,5.21-12.16,18.87-20.8,32.69-20.8.19,0,.38,0,.57,0l36.55-.02,18.46-21.94H110.45v-32.93h192.71c6.4,0,12.23,3.71,14.93,9.52,2.7,5.8,1.79,12.65-2.33,17.55l-46.16,54.86c-3.13,3.72-7.73,5.86-12.59,5.86l-44.38.02h0c-.13,0-.27,0-.4,0-.09,0-.26.02-.41.05l40.73,45.89c.15.17.3.34.44.51l.52.64c7.53,9.21,9.19,21.68,4.33,32.55-4.86,10.86-15.26,17.94-27.14,18.48l-3.37.15c-.27.01-.53.02-.8.02l-44.71-.14-19.49,23.14h157.32v32.93Z"/>
+</svg>`;
+
+const PARALLAX = .015;   // how far the title drifts, as a share of the screen
+const LINE_DEPTH = [.6, 1, 1.5];   // each line drifts by its own share of PARALLAX, top to bottom
+// white edge lights; the tuner panel changes these live
+const LIGHT = {glow:.03, edge:.15, size:.34, stretch:.45, speed:.15, noise:.02, chroma:1, split:.006};
+const TUNER = false;   // false hides the slider panel (for the live site)
+const PALETTE = {base:'#000000', ink:'#ffffff'};
+const canvas = document.getElementById('gl');
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); }
+catch (e) { renderer = null; }
+
+if (renderer) start(); else document.documentElement.classList.add('nogl');
+
+// ---- Slider panel for the edge lights (values are remembered in this browser)
+function buildTuner(bgMat){
+  const DEF = {...LIGHT};
+  const KEY = 'ur-light:' + JSON.stringify(DEF);   // new defaults in the file start fresh
+  try { Object.assign(LIGHT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const rows = [
+    ['glow',    'Síla',                     0,   .1, .001],
+    ['edge',    'Odsazení za hranou',      -.3,  .5, .01],
+    ['size',    'Velikost',                 .05, 1,  .01],
+    ['stretch', 'Protažení (méně = vyšší)', .05, 1,  .01],
+    ['speed',   'Rychlost pohybu',          0,   1,  .01],
+    ['noise',   'Šum (zrno)',               0,   .2, .005],
+    ['chroma',  'Barevnost šumu',           0,   1,  .01],
+    ['split',   'RGB split při pohybu',     0,   .03, .001]
+  ];
+  const box = document.createElement('aside');
+  box.id = 'tuner';
+  box.innerHTML = '<details open><summary>Světla</summary>' + rows.map(([k, l, mn, mx, st]) =>
+    `<label for="t-${k}"><span>${l}</span><output id="o-${k}"></output></label>
+     <input type="range" id="t-${k}" min="${mn}" max="${mx}" step="${st}">`).join('') +
+    '<div class="t-btns"><button type="button" id="t-reset">Výchozí</button><button type="button" id="t-copy">Kopírovat hodnoty</button></div>' +
+    '<p id="t-msg" role="status"></p></details>';
+  document.body.append(box);
+
+  const fmt = v => String(+(+v).toFixed(3)).replace(/^0\./, '.').replace(/^-0\./, '-.');
+  const apply = () => {
+    const u = bgMat.uniforms;
+    u.uGlow.value = LIGHT.glow; u.uEdge.value = LIGHT.edge; u.uSize.value = LIGHT.size; u.uStretch.value = LIGHT.stretch; u.uNoise.value = LIGHT.noise; u.uChroma.value = LIGHT.chroma;
+    rows.forEach(([k]) => {
+      document.getElementById('t-' + k).value = LIGHT[k];
+      document.getElementById('o-' + k).textContent = fmt(LIGHT[k]);
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(LIGHT)); } catch (e) {}
+  };
+  rows.forEach(([k]) => document.getElementById('t-' + k)
+    .addEventListener('input', e => { LIGHT[k] = +e.target.value; apply(); }));
+  document.getElementById('t-reset').addEventListener('click', () => { Object.assign(LIGHT, DEF); apply(); });
+  document.getElementById('t-copy').addEventListener('click', async () => {
+    const txt = 'const LIGHT = {' + rows.map(([k]) => k + ':' + fmt(LIGHT[k])).join(', ') + '};';
+    const msg = document.getElementById('t-msg');
+    try { await navigator.clipboard.writeText(txt); msg.textContent = 'Zkopírováno: ' + txt; }
+    catch (e) { msg.textContent = txt; }
+  });
+  apply();
+}
+
+async function start(){
+  renderer.toneMapping = THREE.NoToneMapping;   // keep the glass in the same colours as the background
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0, 12);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  // ---- Background: black + the big title, one opaque plane (so the glass can refract it)
+  const textCanvas = document.createElement('canvas');
+  const textTex = new THREE.CanvasTexture(textCanvas);
+  textTex.generateMipmaps = false;
+  textTex.minFilter = THREE.LinearFilter;
+
+  const col = k => new THREE.Color(PALETTE[k]);
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms:{
+      uTime:{value:0}, uAspect:{value:1}, uText:{value:textTex}, uShift:{value:new THREE.Vector2()}, uDepth:{value:new THREE.Vector3(1,1,1)}, uGlow:{value:LIGHT.glow}, uEdge:{value:LIGHT.edge}, uSize:{value:LIGHT.size}, uStretch:{value:LIGHT.stretch}, uPhase:{value:0}, uNoise:{value:LIGHT.noise}, uChroma:{value:LIGHT.chroma}, uSplit:{value:new THREE.Vector2()},
+      uBase:{value:col('base')}, uInk:{value:col('ink')}
+    },
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`
+      uniform float uTime,uAspect;uniform sampler2D uText;uniform vec2 uShift,uSplit;uniform vec3 uDepth;
+      uniform vec3 uBase,uInk;uniform float uGlow,uEdge,uSize,uStretch,uPhase,uNoise,uChroma;varying vec2 vUv;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      float glow(vec2 p,vec2 q,float r){vec2 d=p-q;return pow(exp(-dot(d,d)/(r*r)),3.);}
+      // title coverage at uv: each line sits in its own channel, so each can drift on its own
+      float title(vec2 uv){
+        return max(texture2D(uText,uv-uShift*uDepth.x).r,
+               max(texture2D(uText,uv-uShift*uDepth.y).g,
+                   texture2D(uText,uv-uShift*uDepth.z).b));
+      }
+      void main(){
+        vec3 c=uBase;
+        // faint white light along the left and right edges, stretched tall, drifting slowly
+        vec2 p=vec2(vUv.x*uAspect,(vUv.y-.5)*uStretch+.5);float a=uAspect,t=uPhase;
+        float g=glow(p,vec2(-uEdge+.03*sin(t),.5+.05*cos(t*1.3)),uSize)
+               +glow(p,vec2(a+uEdge-.03*cos(t*.9),.5+.05*sin(t*1.1)),uSize);
+        c+=vec3(uGlow*g);
+        // RGB split: red and blue copies of the title slide apart while the pointer moves
+        vec3 txt=vec3(title(vUv+uSplit),title(vUv),title(vUv-uSplit));
+        c=mix(c,uInk,txt);
+        // animated film grain, one value per screen pixel; uChroma blends grey grain into colour grain
+        vec2 q=gl_FragCoord.xy+fract(uTime*7.)*97.;
+        vec3 n=vec3(hash(q),hash(q+17.13),hash(q+41.71))-.5;
+        c+=mix(vec3(n.x),n,uChroma)*uNoise;
+        gl_FragColor=vec4(max(c,0.),1.);
+        #include <colorspace_fragment>
+      }`
+  });
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(1,1), bgMat);
+  bg.position.z = -6;
+  scene.add(bg);
+
+  // ---- Glass ZS logo
+  const data = new SVGLoader().parse(ZS);
+  const shapes = data.paths.flatMap(p => SVGLoader.createShapes(p));
+  const geo = new THREE.ExtrudeGeometry(shapes, {
+    depth:18, bevelEnabled:true, bevelThickness:6, bevelSize:4, bevelSegments:8, curveSegments:24
+  });
+  geo.center();
+  geo.rotateX(Math.PI);            // SVG y points down: flip without inverting faces
+  geo.scale(1/442.86, 1/442.86, 1/442.86);   // unit size, so the glass thickness is in world units
+  geo.computeVertexNormals();
+
+  const glass = new THREE.MeshPhysicalMaterial({
+    color:0xffffff, metalness:0, roughness:0,
+    transmission:1, thickness:.3, ior:1.75, dispersion:9,
+    iridescence:.25, iridescenceIOR:1.3,
+    attenuationColor:new THREE.Color('#eafcff'), attenuationDistance:3,
+    specularIntensity:1, envMapIntensity:.9
+  });
+  const logo = new THREE.Mesh(geo, glass);
+  const pivot = new THREE.Group();
+  pivot.add(logo);
+  scene.add(pivot);
+
+  // ---- Title drawn into the background texture
+  await document.fonts.load('400 100px "Special Gothic Expanded One"').catch(()=>{});
+
+  function drawText(W, H){
+    // a new size needs a new GPU texture, or the smaller picture lands in a corner of the old one
+    if (textCanvas.width !== W || textCanvas.height !== H) textTex.dispose();
+    textCanvas.width = W; textCanvas.height = H;
+    const g = textCanvas.getContext('2d');
+    g.fillStyle = '#000';              // opaque black, so each channel holds pure coverage
+    g.fillRect(0,0,W,H);
+    const lines = W/H < .8 ? ['UNDER','RECON','STRUCTION'] : ['UNDER','RECONSTRUCTION'];
+    g.font = '400 100px "Special Gothic Expanded One", system-ui, sans-serif';
+    const widest = Math.max(...lines.map(l => g.measureText(l).width));
+    const lh = .98;
+    let size = 100 * (W*.9) / widest;
+    size = Math.min(size, (H*.78) / (lines.length*lh));
+    g.font = `400 ${size}px "Special Gothic Expanded One", system-ui, sans-serif`;
+    g.globalCompositeOperation = 'lighter';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const total = lines.length*size*lh;
+    const chan = ['#f00', '#0f0', '#00f'];
+    lines.forEach((l,i) => { g.fillStyle = chan[i]; g.fillText(l, W/2, H/2 - total/2 + size*lh*(i+.5) - size*.04); });
+    // two lines use the outer depths (top and bottom), three use all of them
+    const d = lines.length === 2 ? [LINE_DEPTH[0], LINE_DEPTH[2], 1] : LINE_DEPTH;
+    bgMat.uniforms.uDepth.value.set(d[0], d[1], d[2]);
+    textTex.needsUpdate = true;
+  }
+
+  // phones and tablets draw at most 1.5x density: looks the same, costs far less
+  let maxDpr = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+
+  function resize(){
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio||1, maxDpr);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+    const dist = camera.position.z - bg.position.z;
+    const bh = 2*dist*tan;
+    bg.scale.set(bh*camera.aspect, bh, 1);
+    bgMat.uniforms.uAspect.value = camera.aspect;
+
+    const vh = 2*camera.position.z*tan, vw = vh*camera.aspect;
+    const size = Math.min(vh*.44, vw*.56);
+    logo.scale.setScalar(size);
+
+    const s = Math.min(1, 2400/(w*dpr));
+    drawText(Math.round(w*dpr*s), Math.round(h*dpr*s));
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  // ---- Pointer tilt
+  const aim = {x:0, y:0}, cur = {x:0, y:0};
+  addEventListener('pointermove', e => {
+    aim.x = e.clientX/innerWidth*2 - 1;
+    aim.y = e.clientY/innerHeight*2 - 1;
+  });
+  document.addEventListener('pointerleave', () => { aim.x = 0; aim.y = 0; });
+
+  const clock = new THREE.Clock();
+  let first = true;
+  if (TUNER) buildTuner(bgMat);
+
+  // ---- Quality guard: if frames average slower than ~45 fps, first drop the rainbow
+  // dispersion, then drop to 1x pixel density. It only ever steps down.
+  let quality = 0, warm = 0, acc = 0, frames = 0, last = performance.now();
+  const root = document.documentElement;
+  root.dataset.quality = 0;
+  function watchQuality(){
+    const now = performance.now(), d = now - last;
+    last = now;
+    if (quality >= 2 || document.hidden || d > 100) return;   // ignore tab switches and stalls
+    if (warm < 30) { warm++; return; }                           // let shaders compile first
+    acc += d; frames++;
+    if (frames < 90) return;
+    const avg = acc / frames;
+    acc = 0; frames = 0;
+    if (avg <= 22) return;
+    quality++;
+    if (quality === 1) { glass.dispersion = 0; glass.needsUpdate = true; }
+    else { maxDpr = 1; resize(); }
+    warm = 0;
+    root.dataset.quality = quality;
+  }
+
+  const vel = {x:0, y:0};
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+    const px = cur.x, py = cur.y;
+    cur.x += (aim.x - cur.x)*Math.min(1, dt*3);
+    cur.y += (aim.y - cur.y)*Math.min(1, dt*3);
+    if (dt > 0) {
+      const k = Math.min(1, dt*12);
+      vel.x += ((cur.x - px)/dt - vel.x)*k;
+      vel.y += ((cur.y - py)/dt - vel.y)*k;
+    }
+    let sx = vel.x*LIGHT.split, sy = -vel.y*LIGHT.split;
+    const len = Math.hypot(sx, sy), cap = .04;
+    if (len > cap) { sx *= cap/len; sy *= cap/len; }
+    bgMat.uniforms.uSplit.value.set(sx, sy);
+    pivot.rotation.y = cur.x*.7;          // logo stays put; only the pointer tilts it
+    pivot.rotation.x = cur.y*.45;
+    bgMat.uniforms.uTime.value = t;
+    bgMat.uniforms.uPhase.value += dt*LIGHT.speed;
+    bgMat.uniforms.uShift.value.set(-cur.x*PARALLAX, cur.y*PARALLAX);   // title drifts against the cursor
+    renderer.render(scene, camera);
+    watchQuality();
+    if (first){ first = false; document.documentElement.classList.add('gl'); }
+  });
+}
+}
+</script>
 </body>
 </html>
